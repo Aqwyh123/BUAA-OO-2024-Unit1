@@ -11,12 +11,20 @@ public class VariableFactor implements Factor {
         this.exponent = exponent;
     }
 
+    public boolean isPositive() {
+        return isPositive;
+    }
+
+    public String getVariable() {
+        return name;
+    }
+
+    public BigInteger getExponent() {
+        return exponent;
+    }
+
     @Override
     public String toString() {
-        if (exponent.equals(BigInteger.ONE)) {
-            return isPositive ? name : "-" + name;
-        } else {
-            return (isPositive ? name : "-" + name) + "^" + exponent;
-        }
+        return (isPositive ? name : "-" + name) + "^" + exponent;
     }
 }

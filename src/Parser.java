@@ -17,6 +17,7 @@ public class Parser {
         return expression;
     }
 
+    // +/- is handled by parseFactor
     private Term parseTerm() {
         Term term = new Term();
         term.addFactor(parseFactor());
@@ -28,7 +29,7 @@ public class Parser {
     }
 
     private Factor parseFactor() {
-        boolean isPositive = parseSign();
+        boolean isPositive = getSign();
         if (lexer.peek().getType() == Token.Type.VAR) {
             return parseVariableFactor(isPositive);
         } else if (lexer.peek().getType() == Token.Type.LPAREN) {
@@ -48,17 +49,17 @@ public class Parser {
     private VariableFactor parseVariableFactor(boolean isPositive) {
         Token name = lexer.peek();
         lexer.next();
-        return new VariableFactor(isPositive, name.getContent(), parseExponent());
+        return new VariableFactor(isPositive, name.getContent(), getExponent());
     }
 
     private ExpressionFactor parseExpressionFactor(boolean isPositive) {
         lexer.next(); // skip LPAREN
         Expression expression = parseExpression();
         lexer.next(); // skip RPAREN
-        return new ExpressionFactor(isPositive, expression, parseExponent());
+        return new ExpressionFactor(isPositive, expression, getExponent());
     }
 
-    private boolean parseSign() {
+    private boolean getSign() {
         if (lexer.peek().getType() == Token.Type.ADD) {
             lexer.next();
             return true;
@@ -69,7 +70,7 @@ public class Parser {
         return true;
     }
 
-    private BigInteger parseExponent() {
+    private BigInteger getExponent() {
         if (lexer.peek().getType() == Token.Type.POW) {
             lexer.next();
             if (lexer.peek().getType() == Token.Type.ADD) {

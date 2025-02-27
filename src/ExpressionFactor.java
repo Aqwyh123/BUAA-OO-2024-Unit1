@@ -11,12 +11,20 @@ public class ExpressionFactor implements Factor {
         this.exponent = exponent;
     }
 
+    public boolean isPositive() {
+        return isPositive;
+    }
+
+    public Expression getExpression() {
+        return expression;
+    }
+
+    public BigInteger getExponent() {
+        return exponent;
+    }
+
     @Override
     public String toString() {
-        if (exponent.equals(BigInteger.ONE)) {
-            return (isPositive ? "(" : "-(") + this.expression.toString() + ")";
-        } else {
-            return (isPositive ? "(" : "-(") + this.expression.toString() + ")^" + exponent;
-        }
+        return (isPositive ? "(" : "-(") + this.expression.toString() + ")^" + exponent;
     }
 }

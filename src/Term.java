@@ -22,4 +22,19 @@ public class Term {
         }
         return sb.toString();
     }
+
+    public ArrayList<Factor> getFactors() {
+        return factors;
+    }
+
+    //    @Override
+    //    public String toString() {
+    //        StringBuilder sb = new StringBuilder();
+    //        for (Factor factor : factors) {
+    //            sb.append(factor.toString());
+    //            sb.append("*");
+    //        }
+    //        sb.deleteCharAt(sb.length() - 1);
+    //        return sb.toString();
+    //    }
 }

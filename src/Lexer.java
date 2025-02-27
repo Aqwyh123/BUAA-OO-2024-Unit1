@@ -1,4 +1,8 @@
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+
 public class Lexer {
+    private static final Pattern numberPattern = Pattern.compile("\\d+");
     private final String input;
     private int index = 0;
     private Token curToken;
@@ -44,12 +48,14 @@ public class Lexer {
             curToken = new Token(Token.Type.VAR, "x");
             index++;
         } else {
-            StringBuilder sb = new StringBuilder();
-            while (index < input.length() && Character.isDigit(input.charAt(index))) {
-                sb.append(input.charAt(index));
-                index++;
+            Matcher numberMatcher = numberPattern.matcher(input.substring(index));
+            if (numberMatcher.find()) {
+                String number = numberMatcher.group();
+                index += number.length();
+                curToken = new Token(Token.Type.NUM, number);
+            } else {
+                assert false;
             }
-            curToken = new Token(Token.Type.NUM, sb.toString());
         }
     }
 }

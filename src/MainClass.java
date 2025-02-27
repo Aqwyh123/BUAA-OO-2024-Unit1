@@ -6,7 +6,8 @@ public class MainClass {
         String input = scanner.nextLine();
         Lexer lexer = new Lexer(input);
         Parser parser = new Parser(lexer);
-        Expression expr = parser.parseExpression();
-        System.out.println(expr);
+        Expression expression = parser.parseExpression();
+        Polynomial polynomial = new Polynomial(expression);
+        System.out.println(polynomial);
     }
 }

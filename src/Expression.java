@@ -8,6 +8,10 @@ public class Expression {
         terms.add(term);
     }
 
+    public ArrayList<Term> getTerms() {
+        return terms;
+    }
+
     @Override
     public String toString() {
         Iterator<Term> iter = terms.iterator();
@@ -22,4 +26,15 @@ public class Expression {
         }
         return sb.toString();
     }
+
+    //    @Override
+    //    public String toString() {
+    //        StringBuilder sb = new StringBuilder();
+    //        for (Term term : terms) {
+    //            sb.append(term.toString());
+    //            sb.append("+");
+    //        }
+    //        sb.deleteCharAt(sb.length() - 1);
+    //        return sb.toString();
+    //    }
 }

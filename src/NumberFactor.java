@@ -7,6 +7,10 @@ public class NumberFactor implements Factor {
         this.value = value;
     }
 
+    public BigInteger getValue() {
+        return value;
+    }
+
     @Override
     public String toString() {
         return value.toString();
