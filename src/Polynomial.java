@@ -50,26 +50,24 @@ public class Polynomial implements Cloneable {
 
     @Override
     public String toString() {
-        monomials.sort((o1, o2) -> o2.getCoefficient().compareTo(o1.getCoefficient()));
-        StringBuilder sb = new StringBuilder();
-        boolean first = true;
-        for (Monomial monomial : monomials) {
-            BigInteger coefficient = monomial.getCoefficient();
-            if (coefficient.compareTo(BigInteger.ZERO) != 0) {
-                if (!first && coefficient.compareTo(BigInteger.ZERO) < 0) {
-                    sb.deleteCharAt(sb.length() - 1);
-                }
-                sb.append(monomial);
-                sb.append("+");
-                first = false;
+        int positivePosition = -1;
+        for (int i = 0; i < monomials.size(); i++) {
+            if (monomials.get(i).getCoefficient().compareTo(BigInteger.ZERO) > 0) {
+                positivePosition = i;
+                break;
             }
         }
-        if (sb.length() == 0) {
-            sb.append("0");
-        } else {
-            sb.deleteCharAt(sb.length() - 1);
+        StringBuilder sb = new StringBuilder();
+        sb.append(positivePosition != -1 ? monomials.get(positivePosition) : "");
+        for (int i = 0; i < monomials.size(); i++) {
+            BigInteger coefficient = monomials.get(i).getCoefficient();
+            if (i == positivePosition || coefficient.equals(BigInteger.ZERO)) {
+                continue;
+            }
+            sb.append(coefficient.compareTo(BigInteger.ZERO) > 0 ? "+" : "");
+            sb.append(monomials.get(i));
         }
-        return sb.toString();
+        return sb.length() == 0 ? "0" : sb.toString();
     }
 
     private void add(Monomial addend) {

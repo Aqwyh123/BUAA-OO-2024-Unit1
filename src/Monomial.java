@@ -30,26 +30,18 @@ public class Monomial implements Cloneable {
 
     @Override
     public String toString() {
+        BigInteger one = BigInteger.ONE;
+        BigInteger zero = BigInteger.ZERO;
+        boolean hasSign = coefficient.compareTo(zero) < 0;
+        boolean hasCoefficient = !coefficient.abs().equals(one) || degree.equals(zero);
+        boolean hasVariable = !degree.equals(zero);
+        boolean hasDegree = !degree.equals(zero) && !degree.equals(one);
         StringBuilder sb = new StringBuilder();
-        boolean hasCoefficient = !coefficient.equals(BigInteger.ONE) &&
-                !coefficient.equals(BigInteger.ONE.negate()) ||
-                degree.equals(BigInteger.ZERO);
-        boolean hasVariable = !degree.equals(BigInteger.ZERO);
-        boolean hasDegree = !degree.equals(BigInteger.ZERO) && !degree.equals(BigInteger.ONE);
-        if (hasCoefficient) {
-            sb.append(coefficient);
-        } else if (coefficient.equals(BigInteger.ONE.negate())) {
-            sb.append("-");
-        }
+        sb.append(hasSign ? "-" : "");
+        sb.append(hasCoefficient ? coefficient.abs() : "");
         if (hasVariable) {
-            if (hasCoefficient) {
-                sb.append("*");
-            }
-            sb.append(variable);
-        }
-        if (hasDegree) {
-            sb.append("^");
-            sb.append(degree);
+            sb.append(hasCoefficient ? "*" + variable : variable);
+            sb.append(hasDegree ? "^" + degree : "");
         }
         return sb.toString();
     }
