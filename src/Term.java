@@ -4,6 +4,10 @@ import java.util.Iterator;
 public class Term {
     private final ArrayList<Factor> factors = new ArrayList<>();
 
+    public ArrayList<Factor> getFactors() {
+        return factors;
+    }
+
     public void addFactor(Factor factor) {
         factors.add(factor);
     }
@@ -21,10 +25,6 @@ public class Term {
             } while (iter.hasNext());
         }
         return sb.toString();
-    }
-
-    public ArrayList<Factor> getFactors() {
-        return factors;
     }
 
     //    @Override

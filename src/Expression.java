@@ -4,12 +4,12 @@ import java.util.Iterator;
 public class Expression {
     private final ArrayList<Term> terms = new ArrayList<>();
 
-    public void addTerm(Term term) {
-        terms.add(term);
-    }
-
     public ArrayList<Term> getTerms() {
         return terms;
+    }
+
+    public void addTerm(Term term) {
+        terms.add(term);
     }
 
     @Override

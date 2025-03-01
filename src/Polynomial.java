@@ -86,7 +86,7 @@ public class Polynomial implements Cloneable {
     public Polynomial pow(BigInteger exponent) {
         Polynomial power = clone();
         if (exponent.equals(BigInteger.ZERO)) {
-            return power;
+            return new Polynomial(BigInteger.ONE);
         }
         for (BigInteger i = BigInteger.ONE; i.compareTo(exponent) < 0; i = i.add(BigInteger.ONE)) {
             power = power.multiply(this);
