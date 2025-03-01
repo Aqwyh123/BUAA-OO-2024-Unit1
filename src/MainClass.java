@@ -7,7 +7,7 @@ public class MainClass {
         Lexer lexer = new Lexer(input);
         Parser parser = new Parser(lexer);
         Expression expression = parser.parseExpression();
-        Polynomial polynomial = new Polynomial(expression);
+        Polynomial polynomial = Convert.convert(expression);
         System.out.println(polynomial);
     }
 }

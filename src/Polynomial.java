@@ -4,46 +4,18 @@ import java.util.ArrayList;
 public class Polynomial implements Cloneable {
     private final ArrayList<Monomial> monomials = new ArrayList<>();
 
-    public Polynomial() {
+    private Polynomial() {
     }
 
-    public Polynomial(Expression expression) {
-        for (Term term : expression.getTerms()) {
-            this.add(new Polynomial(term));
-        }
-    }
-
-    public Polynomial(ExpressionFactor expressionFactor) {
-        Expression expression = expressionFactor.getExpression();
-        for (Term term : expression.getTerms()) {
-            this.add(new Polynomial(term));
-        }
-        boolean isPositive = expressionFactor.isPositive();
-        BigInteger signNumber = isPositive ? BigInteger.ONE : BigInteger.ONE.negate();
-        BigInteger exponent = expressionFactor.getExponent();
-        Monomial sign = new Monomial(signNumber, "x", BigInteger.ZERO);
-        this.pow(exponent);
-        this.multiply(sign);
-    }
-
-    public Polynomial(Term term) {
-        this.add(new Monomial(BigInteger.ONE, "x", BigInteger.ZERO));
-        for (Factor factor : term.getFactors()) {
-            if (factor instanceof NumberFactor) {
-                this.multiply(new Monomial((NumberFactor) factor));
-            } else if (factor instanceof VariableFactor) {
-                this.multiply(new Monomial((VariableFactor) factor));
-            } else if (factor instanceof ExpressionFactor) {
-                this.multiply(new Polynomial((ExpressionFactor) factor));
-            }
-        }
+    public Polynomial(BigInteger constant) {
+        monomials.add(new Monomial(constant, "x", BigInteger.ZERO));
     }
 
     @Override
     public Polynomial clone() {
         Polynomial polynomial = new Polynomial();
         for (Monomial monomial : monomials) {
-            polynomial.add(monomial.clone());
+            polynomial.monomials.add(monomial.clone());
         }
         return polynomial;
     }
@@ -70,49 +42,55 @@ public class Polynomial implements Cloneable {
         return sb.length() == 0 ? "0" : sb.toString();
     }
 
-    private void add(Monomial addend) {
-        for (Monomial augend : monomials) {
-            if (augend.canAdd(addend)) {
-                augend.add(addend);
-                return;
+    public Polynomial add(Monomial addend) {
+        Polynomial sum = clone();
+        for (int i = 0; i < sum.monomials.size(); i++) {
+            Monomial monomial = sum.monomials.get(i);
+            if (monomial.canAdd(addend)) {
+                sum.monomials.set(i, monomial.add(addend));
+                return sum;
             }
         }
-        monomials.add(addend);
+        sum.monomials.add(addend);
+        return sum;
     }
 
-    private void add(Polynomial addend) {
+    public Polynomial add(Polynomial addend) {
+        Polynomial sum = clone();
         for (Monomial monomial : addend.monomials) {
-            this.add(monomial);
+            sum = sum.add(monomial);
         }
+        return sum;
     }
 
-    private void multiply(Monomial multiplier) {
-        for (Monomial multiplicand : monomials) {
-            multiplicand.multiply(multiplier);
-        }
+    public Polynomial negate() {
+        Polynomial negated = clone();
+        negated.monomials.replaceAll(Monomial::negate);
+        return negated;
     }
 
-    private void multiply(Polynomial multiplier) {
-        Polynomial original = clone();
-        Polynomial result = new Polynomial();
+    public Polynomial multiply(Monomial multiplier) {
+        Polynomial product = clone();
+        product.monomials.replaceAll(monomial -> monomial.multiply(multiplier));
+        return product;
+    }
+
+    public Polynomial multiply(Polynomial multiplier) {
+        Polynomial result = new Polynomial(BigInteger.ZERO);
         for (Monomial monomialMultiplier : multiplier.monomials) {
-            Polynomial temp = original.clone();
-            temp.multiply(monomialMultiplier);
-            result.add(temp);
+            result = result.add(this.multiply(monomialMultiplier));
         }
-        monomials.clear();
-        monomials.addAll(result.monomials);
+        return result;
     }
 
-    private void pow(BigInteger exponent) {
+    public Polynomial pow(BigInteger exponent) {
+        Polynomial power = clone();
         if (exponent.equals(BigInteger.ZERO)) {
-            monomials.clear();
-            monomials.add(new Monomial(BigInteger.ONE, "x", BigInteger.ZERO));
-            return;
+            return power;
         }
-        Polynomial original = clone();
         for (BigInteger i = BigInteger.ONE; i.compareTo(exponent) < 0; i = i.add(BigInteger.ONE)) {
-            this.multiply(original);
+            power = power.multiply(this);
         }
+        return power;
     }
 }
