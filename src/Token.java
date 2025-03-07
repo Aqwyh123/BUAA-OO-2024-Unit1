@@ -1,6 +1,6 @@
 public class Token {
     public enum Type {
-        NUM, VAR, ADD, SUB, MUL, POW, LPAREN, RPAREN
+        NUM, VAR, ADD, SUB, MUL, POW, TRI, FUNC, LPAREN, RPAREN, LBRACE, RBRACE, COMMA
     }
 
     private final Type type;

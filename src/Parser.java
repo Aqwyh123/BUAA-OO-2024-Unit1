@@ -1,10 +1,11 @@
 import java.math.BigInteger;
+import java.util.ArrayList;
 
 public class Parser {
     private final Lexer lexer;
 
-    public Parser(Lexer lexer) {
-        this.lexer = lexer;
+    public Parser(String input) {
+        this.lexer = new Lexer(input);
     }
 
     // +/- is handled by parseTerm
@@ -29,9 +30,19 @@ public class Parser {
     }
 
     private Factor parseFactor() {
-        boolean isPositive = getSign();
+        boolean isPositive = true;
+        if (lexer.peek().getType() == Token.Type.ADD) {
+            lexer.next();
+        } else if (lexer.peek().getType() == Token.Type.SUB) {
+            lexer.next();
+            isPositive = false;
+        }
         if (lexer.peek().getType() == Token.Type.VAR) {
             return parseVariableFactor(isPositive);
+        } else if (lexer.peek().getType() == Token.Type.TRI) {
+            return parseTriangleFactor(isPositive);
+        } else if (lexer.peek().getType() == Token.Type.FUNC) {
+            return parseFunctionFactor(isPositive);
         } else if (lexer.peek().getType() == Token.Type.LPAREN) {
             return parseExpressionFactor(isPositive);
         } else {
@@ -59,15 +70,31 @@ public class Parser {
         return new ExpressionFactor(isPositive, expression, getExponent());
     }
 
-    private boolean getSign() {
-        if (lexer.peek().getType() == Token.Type.ADD) {
-            lexer.next();
-            return true;
-        } else if (lexer.peek().getType() == Token.Type.SUB) {
-            lexer.next();
-            return false;
+    private TriangleFactor parseTriangleFactor(boolean isPositive) {
+        final Token name = lexer.peek();
+        lexer.next();
+        lexer.next(); // skip LPAREN
+        Expression expression = parseExpression();
+        lexer.next(); // skip RPAREN
+        return new TriangleFactor(isPositive, name.getContent(), expression, getExponent());
+    }
+
+    private FunctionFactor parseFunctionFactor(boolean isPositive) {
+        lexer.next(); // skip NAME
+        lexer.next(); // skip LBRACE
+        final Token index = lexer.peek();
+        lexer.next();
+        lexer.next(); // skip RBRACE
+        lexer.next(); // skip LPAREN
+        ArrayList<Factor> arguments = new ArrayList<>();
+        while (lexer.peek().getType() != Token.Type.RPAREN) {
+            arguments.add(parseFactor());
+            if (lexer.peek().getType() == Token.Type.COMMA) {
+                lexer.next();
+            }
         }
-        return true;
+        lexer.next(); // skip RPAREN
+        return new FunctionFactor(isPositive, Integer.parseInt(index.getContent()), arguments);
     }
 
     private BigInteger getExponent() {

@@ -15,7 +15,7 @@ public class VariableFactor implements Factor {
         return isPositive;
     }
 
-    public String getVariable() {
+    public String getName() {
         return name;
     }
 

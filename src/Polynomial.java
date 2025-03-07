@@ -8,7 +8,7 @@ public class Polynomial implements Cloneable {
     }
 
     public Polynomial(BigInteger constant) {
-        monomials.add(new Monomial(constant, "x", BigInteger.ZERO));
+        monomials.add(new Monomial(constant));
     }
 
     @Override
@@ -18,6 +18,30 @@ public class Polynomial implements Cloneable {
             polynomial.monomials.add(monomial.clone());
         }
         return polynomial;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == null || obj.getClass() != this.getClass()) {
+            return false;
+        }
+        Polynomial other = (Polynomial) obj;
+        if (monomials.size() != other.monomials.size()) {
+            return false;
+        }
+        for (Monomial monomial : monomials) {
+            boolean found = false;
+            for (Monomial otherMonomial : other.monomials) {
+                if (monomial.equals(otherMonomial)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -42,12 +66,25 @@ public class Polynomial implements Cloneable {
         return sb.length() == 0 ? "0" : sb.toString();
     }
 
+    public boolean isSingle() {
+        if (monomials.size() == 1) {
+            return monomials.get(0).isSingle();
+        } else if (monomials.size() == 2) {
+            Monomial first = monomials.get(0);
+            Monomial last = monomials.get(1);
+            boolean isFirstZero = first.getCoefficient().equals(BigInteger.ZERO);
+            boolean isLastZero = last.getCoefficient().equals(BigInteger.ZERO);
+            return isFirstZero && last.isSingle() || isLastZero && first.isSingle();
+        } else {
+            return false;
+        }
+    }
+
     public Polynomial add(Monomial addend) {
         Polynomial sum = clone();
-        for (int i = 0; i < sum.monomials.size(); i++) {
-            Monomial monomial = sum.monomials.get(i);
+        for (Monomial monomial : sum.monomials) {
             if (monomial.canAdd(addend)) {
-                sum.monomials.set(i, monomial.add(addend));
+                sum.monomials.set(monomials.indexOf(monomial), monomial.add(addend));
                 return sum;
             }
         }
@@ -70,17 +107,20 @@ public class Polynomial implements Cloneable {
     }
 
     public Polynomial multiply(Monomial multiplier) {
+        if (multiplier.getCoefficient().equals(BigInteger.ZERO)) {
+            return new Polynomial(BigInteger.ZERO);
+        }
         Polynomial product = clone();
         product.monomials.replaceAll(monomial -> monomial.multiply(multiplier));
         return product;
     }
 
     public Polynomial multiply(Polynomial multiplier) {
-        Polynomial result = new Polynomial(BigInteger.ZERO);
-        for (Monomial monomialMultiplier : multiplier.monomials) {
-            result = result.add(this.multiply(monomialMultiplier));
+        Polynomial product = new Polynomial(BigInteger.ZERO);
+        for (Monomial monomial : multiplier.monomials) {
+            product = product.add(this.multiply(monomial));
         }
-        return result;
+        return product;
     }
 
     public Polynomial pow(BigInteger exponent) {
