@@ -19,6 +19,6 @@ public class FunctionFactor implements Factor {
 
     @Override
     public String toString() {
-        return (isPositive ? "" : "-") + value.toString();
+        return (isPositive ? "(" : "-(") + value.toString() + ")";
     }
 }
