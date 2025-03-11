@@ -19,14 +19,15 @@ public class Monomial implements Cloneable {
     }
 
     public Monomial(BigInteger coefficient, String name, Polynomial argument, BigInteger degree) {
-        boolean hasSin = name.equals("sin") && !degree.equals(BigInteger.ZERO);
-        boolean hasCos = name.equals("cos") && !degree.equals(BigInteger.ZERO);
-        boolean sinZero = hasSin && argument.equals(new Polynomial(BigInteger.ZERO));
-        boolean isZero = sinZero || coefficient.equals(BigInteger.ZERO);
-        this.coefficient = isZero ? BigInteger.ZERO : coefficient;
-        if (hasSin && !isZero) {
+        boolean argumentIsZero = argument.equals(new Polynomial(BigInteger.ZERO));
+        boolean hasSin = name.equals("sin") && !degree.equals(BigInteger.ZERO) && !argumentIsZero;
+        boolean hasCos = name.equals("cos") && !degree.equals(BigInteger.ZERO) && !argumentIsZero;
+        boolean sinZero = name.equals("sin") && !degree.equals(BigInteger.ZERO) && argumentIsZero;
+        boolean coefficientIsZero = coefficient.equals(BigInteger.ZERO) || sinZero;
+        this.coefficient = coefficientIsZero ? BigInteger.ZERO : coefficient;
+        if (hasSin) {
             sins.put(argument, degree);
-        } else if (hasCos && !isZero) {
+        } else if (hasCos) {
             coss.put(argument, degree);
         }
     }
