@@ -4,6 +4,7 @@ import java.util.regex.Matcher;
 public class Lexer {
     private static final Pattern numberPattern = Pattern.compile("\\d+");
     private static final Pattern wordPattern = Pattern.compile("[a-zA-Z]+");
+    private static final Pattern addSubPattern = Pattern.compile("[+-]+");
     private final String input;
     private int index = 0;
     private Token curToken;
@@ -23,26 +24,36 @@ public class Lexer {
         }
         Matcher numberMatcher = numberPattern.matcher(input.substring(index));
         Matcher wordMatcher = wordPattern.matcher(input.substring(index));
+        Matcher addSubMatcher = addSubPattern.matcher(input.substring(index));
         if (numberMatcher.lookingAt()) {
             String number = numberMatcher.group();
             curToken = new Token(Token.Type.NUM, number);
             index += number.length();
         } else if (wordMatcher.lookingAt()) {
             String letters = wordMatcher.group();
-            if (letters.equals("sin") || letters.equals("cos")) {
-                curToken = new Token(Token.Type.TRI, letters);
-            } else if (input.substring(index).startsWith(letters + "{")) {
-                curToken = new Token(Token.Type.FUNC, letters);
-            } else {
-                curToken = new Token(Token.Type.VAR, letters);
+            switch (letters) {
+                case "sin":
+                case "cos":
+                    curToken = new Token(Token.Type.TRI, letters);
+                    break;
+                case "f":
+                case "g":
+                case "h":
+                    curToken = new Token(Token.Type.FUNC, letters);
+                    break;
+                case "dx":
+                    curToken = new Token(Token.Type.DIFF, letters);
+                    break;
+                default:
+                    curToken = new Token(Token.Type.VAR, letters);
+                    break;
             }
             index += letters.length();
-        } else if (input.charAt(index) == '+' || input.charAt(index) == '-') {
-            boolean isPos = input.charAt(index++) == '+';
-            while (input.charAt(index) == '+' || input.charAt(index) == '-') {
-                isPos = (input.charAt(index++) == '-') != isPos;
-            }
+        } else if (addSubMatcher.lookingAt()) {
+            String addSubs = addSubMatcher.group();
+            boolean isPos = addSubs.replaceAll("\\+", "").length() % 2 == 0;
             curToken = new Token(isPos ? Token.Type.ADD : Token.Type.SUB, isPos ? "+" : "-");
+            index += addSubs.length();
         } else if (input.charAt(index) == '*') {
             curToken = new Token(Token.Type.MUL, "*");
             index++;

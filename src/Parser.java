@@ -37,17 +37,20 @@ public class Parser {
             lexer.next();
             isPositive = false;
         }
-        if (lexer.peek().getType() == Token.Type.VAR) {
+        if (lexer.peek().getType() == Token.Type.NUM) {
+            return parseNumberFactor(isPositive);
+        } else if (lexer.peek().getType() == Token.Type.VAR) {
             return parseVariableFactor(isPositive);
+        } else if (lexer.peek().getType() == Token.Type.LPAREN) {
+            return parseExpressionFactor(isPositive);
         } else if (lexer.peek().getType() == Token.Type.TRI) {
             return parseTriangleFactor(isPositive);
         } else if (lexer.peek().getType() == Token.Type.FUNC) {
             return parseFunctionFactor(isPositive);
-        } else if (lexer.peek().getType() == Token.Type.LPAREN) {
-            return parseExpressionFactor(isPositive);
-        } else {
-            return parseNumberFactor(isPositive);
+        } else if (lexer.peek().getType() == Token.Type.DIFF) {
+            return parseDifferentialFactor(isPositive);
         }
+        return null;
     }
 
     private NumberFactor parseNumberFactor(boolean isPositive) {
@@ -80,21 +83,27 @@ public class Parser {
     }
 
     private FunctionFactor parseFunctionFactor(boolean isPositive) {
-        lexer.next(); // skip NAME
-        lexer.next(); // skip LBRACE
-        final Token index = lexer.peek();
+        String name = lexer.peek().getContent();
         lexer.next();
-        lexer.next(); // skip RBRACE
-        lexer.next(); // skip LPAREN
-        ArrayList<Factor> arguments = new ArrayList<>();
-        while (lexer.peek().getType() != Token.Type.RPAREN) {
-            arguments.add(parseFactor());
-            if (lexer.peek().getType() == Token.Type.COMMA) {
-                lexer.next();
-            }
+        if (lexer.peek().getType() == Token.Type.LBRACE) {
+            lexer.next(); // skip LBRACE
+            final int index = Integer.parseInt(lexer.peek().getContent());
+            lexer.next();
+            lexer.next(); // skip RBRACE
+            return new FunctionFactor(isPositive, name, index, getArguments());
+        } else if (lexer.peek().getType() == Token.Type.LPAREN) {
+            return new FunctionFactor(isPositive, name, getArguments());
         }
+        return null;
+    }
+
+    private DifferentialFactor parseDifferentialFactor(boolean isPositive) {
+        final String variable = lexer.peek().getContent().substring(1);
+        lexer.next();
+        lexer.next(); // skip LPAREN
+        Expression expression = parseExpression();
         lexer.next(); // skip RPAREN
-        return new FunctionFactor(isPositive, Integer.parseInt(index.getContent()), arguments);
+        return new DifferentialFactor(isPositive, variable, expression);
     }
 
     private BigInteger getExponent() {
@@ -108,5 +117,18 @@ public class Parser {
             return exponent;
         }
         return BigInteger.ONE;
+    }
+
+    private ArrayList<Factor> getArguments() {
+        lexer.next(); // skip LPAREN
+        ArrayList<Factor> arguments = new ArrayList<>();
+        while (lexer.peek().getType() != Token.Type.RPAREN) {
+            arguments.add(parseFactor());
+            if (lexer.peek().getType() == Token.Type.COMMA) {
+                lexer.next();
+            }
+        }
+        lexer.next(); // skip RPAREN
+        return arguments;
     }
 }

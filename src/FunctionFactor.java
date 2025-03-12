@@ -4,9 +4,14 @@ public class FunctionFactor implements Factor {
     private final boolean isPositive;
     private final Expression value;
 
-    public FunctionFactor(boolean isPositive, int index, ArrayList<Factor> arguments) {
+    public FunctionFactor(boolean isPositive, String name, int index, ArrayList<Factor> arguments) {
         this.isPositive = isPositive;
-        this.value = Function.call(index, arguments);
+        this.value = Function.call(name, index, arguments);
+    }
+
+    public FunctionFactor(boolean isPositive, String name, ArrayList<Factor> arguments) {
+        this.isPositive = isPositive;
+        this.value = Function.call(name, arguments);
     }
 
     public boolean isPositive() {
