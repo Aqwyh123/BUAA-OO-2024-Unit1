@@ -12,7 +12,19 @@ public class NumberFactor implements Factor {
     }
 
     @Override
+    public Factor clone() {
+        return new NumberFactor(value);
+    }
+
+    @Override
     public String toString() {
         return value.toString();
+    }
+
+    @Override
+    public Term differentiate(String variable) {
+        Term derivative = new Term();
+        derivative.addFactor(new NumberFactor(BigInteger.ZERO));
+        return derivative;
     }
 }

@@ -30,7 +30,31 @@ public class TriangleFactor implements Factor {
     }
 
     @Override
+    public Factor clone() {
+        return new TriangleFactor(isPositive, name, argument.clone(), exponent);
+    }
+
+    @Override
     public String toString() {
         return (isPositive ? name : "-" + name) + "(" + argument + ")" + "^" + exponent;
+    }
+
+    @Override
+    public Term differentiate(String variable) {
+        Term derivative = new Term();
+        if (exponent.equals(BigInteger.ZERO)) {
+            derivative.addFactor(new NumberFactor(BigInteger.ZERO));
+        } else {
+            derivative.addFactor(new NumberFactor(exponent));
+            BigInteger outerExp = exponent.subtract(BigInteger.ONE);
+            derivative.addFactor(new TriangleFactor(isPositive, name, argument.clone(), outerExp));
+            boolean midIsPos = name.equals("sin");
+            String midName = name.equals("sin") ? "cos" : "sin";
+            BigInteger midExp = BigInteger.ONE;
+            derivative.addFactor(new TriangleFactor(midIsPos, midName, argument.clone(), midExp));
+            Expression innerExpression = argument.differentiate(variable);
+            derivative.addFactor(new ExpressionFactor(true, innerExpression, BigInteger.ONE));
+        }
+        return derivative;
     }
 }

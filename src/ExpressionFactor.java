@@ -24,7 +24,27 @@ public class ExpressionFactor implements Factor {
     }
 
     @Override
+    public Factor clone() {
+        return new ExpressionFactor(isPositive, expression.clone(), exponent);
+    }
+
+    @Override
     public String toString() {
         return (isPositive ? "(" : "-(") + this.expression.toString() + ")^" + exponent;
+    }
+
+    @Override
+    public Term differentiate(String variable) {
+        Term derivative = new Term();
+        if (exponent.equals(BigInteger.ZERO)) {
+            derivative.addFactor(new NumberFactor(BigInteger.ZERO));
+        } else {
+            derivative.addFactor(new NumberFactor(exponent));
+            BigInteger outerExp = exponent.subtract(BigInteger.ONE);
+            derivative.addFactor(new ExpressionFactor(isPositive, expression.clone(), outerExp));
+            Expression innerExpr = expression.differentiate(variable);
+            derivative.addFactor(new ExpressionFactor(true, innerExpr, BigInteger.ONE));
+        }
+        return derivative;
     }
 }

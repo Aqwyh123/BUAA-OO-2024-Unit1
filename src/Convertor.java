@@ -22,6 +22,8 @@ public class Convertor {
                 polynomial = polynomial.multiply(convert((ExpressionFactor) factor));
             } else if (factor instanceof FunctionFactor) {
                 polynomial = polynomial.multiply(convert((FunctionFactor) factor));
+            } else if (factor instanceof DifferentialFactor) {
+                polynomial = polynomial.multiply(convert((DifferentialFactor) factor));
             }
         }
         return polynomial;
@@ -55,8 +57,16 @@ public class Convertor {
     }
 
     private static Polynomial convert(FunctionFactor functionFactor) {
+        boolean isPositive = functionFactor.isPositive();
         Polynomial polynomial = convert(functionFactor.getValue());
-        polynomial = functionFactor.isPositive() ? polynomial : polynomial.negate();
+        polynomial = isPositive ? polynomial : polynomial.negate();
+        return polynomial;
+    }
+
+    private static Polynomial convert(DifferentialFactor differentialFactor) {
+        boolean isPositive = differentialFactor.isPositive();
+        Polynomial polynomial = convert(differentialFactor.getValue());
+        polynomial = isPositive ? polynomial : polynomial.negate();
         return polynomial;
     }
 }
