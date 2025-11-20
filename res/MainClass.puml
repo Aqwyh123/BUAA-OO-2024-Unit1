@@ -1,0 +1,300 @@
+@startuml
+class Token {
+- Type type
+- String content
++ <<Create>> Token(Type,String)
++ Type getType()
++ String getContent()
+}
+
+
+enum Type {
++  NUM
++  VAR
++  ADD
++  SUB
++  MUL
++  POW
++  TRI
++  FUNC
++  DIFF
++  LPAREN
++  RPAREN
++  LBRACE
++  RBRACE
++  COMMA
+}
+
+class Lexer {
+- {static} Pattern numberPattern
+- {static} Pattern wordPattern
+- {static} Pattern addSubPattern
+- String input
+- int index
+- Token curToken
++ <<Create>> Lexer(String)
++ Token peek()
++ void next()
+}
+
+
+class MainClass {
++ {static} void main(String[])
+}
+
+class Expression {
+- ArrayList<Term> terms
++ ArrayList<Term> getTerms()
++ void addTerm(Term)
++ Expression merge(Expression)
++ Expression clone()
++ String toString()
++ Expression differentiate(String)
+}
+
+
+class NumberFactor {
+- BigInteger value
++ <<Create>> NumberFactor(BigInteger)
++ BigInteger getValue()
++ Factor clone()
++ String toString()
++ Term differentiate(String)
+}
+
+
+class Monomial {
+- BigInteger coefficient
+- HashMap<String,BigInteger> variables
+- HashMap<Polynomial,BigInteger> sins
+- HashMap<Polynomial,BigInteger> coss
++ <<Create>> Monomial(BigInteger)
++ <<Create>> Monomial(BigInteger,String,BigInteger)
++ <<Create>> Monomial(BigInteger,String,Polynomial,BigInteger)
+- <<Create>> Monomial(BigInteger,HashMap<String,BigInteger>,HashMap<Polynomial,BigInteger>,HashMap<Polynomial,BigInteger>)
++ Monomial clone()
++ boolean equals(Object)
++ String toString()
++ BigInteger getCoefficient()
++ boolean isSingle()
++ boolean canAdd(Monomial)
++ Monomial add(Monomial)
++ Monomial negate()
++ Monomial multiply(Monomial)
+}
+
+
+class Convertor {
++ {static} Polynomial convert(Expression)
+- {static} Polynomial convert(Term)
+- {static} Monomial convert(NumberFactor)
+- {static} Monomial convert(VariableFactor)
+- {static} Polynomial convert(ExpressionFactor)
+- {static} Monomial convert(TriangleFactor)
+- {static} Polynomial convert(FunctionFactor)
+- {static} Polynomial convert(DifferentialFactor)
+}
+
+class VariableFactor {
+- boolean isPositive
+- String name
+- BigInteger exponent
++ <<Create>> VariableFactor(boolean,String,BigInteger)
++ boolean isPositive()
++ String getName()
++ BigInteger getExponent()
++ Factor clone()
++ String toString()
++ Term differentiate(String)
+}
+
+
+class TriangleFactor {
+- boolean isPositive
+- String name
+- Expression argument
+- BigInteger exponent
++ <<Create>> TriangleFactor(boolean,String,Expression,BigInteger)
++ boolean isPositive()
++ String getName()
++ Expression getArgument()
++ BigInteger getExponent()
++ Factor clone()
++ String toString()
++ Term differentiate(String)
+}
+
+
+class ExpressionFactor {
+- boolean isPositive
+- Expression expression
+- BigInteger exponent
++ <<Create>> ExpressionFactor(boolean,Expression,BigInteger)
++ boolean isPositive()
++ Expression getExpression()
++ BigInteger getExponent()
++ Factor clone()
++ String toString()
++ Term differentiate(String)
+}
+
+
+class Parser {
+- Lexer lexer
++ <<Create>> Parser(String)
++ Expression parseExpression()
+- Term parseTerm()
+- Factor parseFactor()
+- NumberFactor parseNumberFactor(boolean)
+- VariableFactor parseVariableFactor(boolean)
+- ExpressionFactor parseExpressionFactor(boolean)
+- TriangleFactor parseTriangleFactor(boolean)
+- FunctionFactor parseFunctionFactor(boolean)
+- DifferentialFactor parseDifferentialFactor(boolean)
+- BigInteger getExponent()
+- ArrayList<Factor> getArguments()
+}
+
+
+interface Factor {
+~ Factor clone()
+~ Term differentiate(String)
+}
+
+class DifferentialFactor {
+- boolean isPositive
+- Expression value
+- <<Create>> DifferentialFactor(boolean,Expression)
++ <<Create>> DifferentialFactor(boolean,String,Expression)
++ boolean isPositive()
++ Expression getValue()
++ Factor clone()
++ String toString()
++ Term differentiate(String)
+}
+
+
+class Polynomial {
+- ArrayList<Monomial> monomials
+- <<Create>> Polynomial()
++ <<Create>> Polynomial(BigInteger)
++ Polynomial clone()
++ boolean equals(Object)
++ String toString()
++ boolean isSingle()
++ Polynomial add(Monomial)
++ Polynomial add(Polynomial)
++ Polynomial negate()
++ Polynomial multiply(Monomial)
++ Polynomial multiply(Polynomial)
++ Polynomial pow(BigInteger)
+}
+
+
+class Evaluator {
++ {static} String evaluate(String,ArrayList<String>,ArrayList<String>)
+}
+
+class FunctionFactor {
+- boolean isPositive
+- Expression value
+- <<Create>> FunctionFactor(boolean,Expression)
++ <<Create>> FunctionFactor(boolean,String,int,ArrayList<Factor>)
++ <<Create>> FunctionFactor(boolean,String,ArrayList<Factor>)
++ boolean isPositive()
++ Expression getValue()
++ Factor clone()
++ String toString()
++ Term differentiate(String)
+}
+
+
+interface Printable {
+~ String toString()
+}
+
+class Term {
+- ArrayList<Factor> factors
++ ArrayList<Factor> getFactors()
++ void addFactor(Factor)
++ Term clone()
++ String toString()
++ Expression differentiate(String)
+}
+
+
+class Function {
+- {static} HashMap<String,ArrayList<String>> parameters
+- {static} HashMap<String,Pattern> patterns
+- {static} HashMap<String,String> functions
++ {static} void define(String)
++ {static} void define(ArrayList<String>)
++ {static} Expression call(String,ArrayList<Factor>)
++ {static} Expression call(String,int,ArrayList<Factor>)
+- {static} ArrayList<String> getParameters(String)
+- {static} Pattern getPattern(ArrayList<String>)
+- {static} String assign(String,String,ArrayList<String>)
+}
+
+
+
+
+Cloneable <|.. Expression
+Printable <|.. Expression
+Factor <|.. NumberFactor
+Cloneable <|.. Monomial
+Printable <|.. Monomial
+Factor <|.. VariableFactor
+Factor <|.. TriangleFactor
+Factor <|.. ExpressionFactor
+Cloneable <|-- Factor
+Printable <|-- Factor
+Factor <|.. DifferentialFactor
+Cloneable <|.. Polynomial
+Printable <|.. Polynomial
+Factor <|.. FunctionFactor
+Cloneable <|.. Term
+Printable <|.. Term
+
+MainClass <.. Evaluator
+Evaluator <.. Function
+Evaluator <.. Convertor
+
+Evaluator <.. Parser
+Evaluator <.. Expression
+Evaluator <.. Polynomial
+
+Convertor <.. Polynomial
+Convertor <.. Monomial
+Convertor <.. Expression
+Convertor <.. Term
+Convertor <.. Factor
+
+Function <.. Expression
+Function <.. Parser
+
+Parser <-- Lexer
+Lexer <-- Token
+Token <-- Type
+
+Parser <.. Expression
+Parser <.. Term
+Parser <.. Factor
+
+Expression <-- Term
+Term <-- Factor
+ExpressionFactor <-- Expression
+TriangleFactor <-- Expression
+FunctionFactor <-- Expression
+DifferentialFactor <-- Expression
+
+FunctionFactor <.. Function
+
+Expression <.. Expression
+Term <.. Expression
+Factor <.. Term
+
+Polynomial <-- Monomial
+Monomial <.. Polynomial
+
+@enduml
